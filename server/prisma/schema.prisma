@@ -1,0 +1,117 @@
+// Prisma schema for MySQL database
+// Connection URL is read from server/.env -> DATABASE_URL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  role          UserRole
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  doctorProfile DoctorProfile?
+  patientProfile PatientProfile?
+  messagesSent  Message[]      @relation("messagesSent")
+  messagesRecv  Message[]      @relation("messagesRecv")
+  payments      Payment[]
+  prescribed    Prescription[] @relation("DoctorPrescriptions")
+  prescriptions Prescription[] @relation("PatientPrescriptions")
+}
+
+enum UserRole {
+  patient
+  doctor
+  admin
+}
+
+model DoctorProfile {
+  id               Int       @id @default(autoincrement())
+  userId           Int       @unique
+  specialty        String
+  consultationFee  Int       // stored in XAF (FCFA)
+  rating           Float     @default(0)
+  reviewCount      Int       @default(0)
+  experienceYears  Int       @default(0)
+  languages        String    // comma-separated for simplicity
+  education        String
+  about            String
+  user             User      @relation(fields: [userId], references: [id])
+  appointments     Appointment[]
+}
+
+model PatientProfile {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @unique
+  age          Int?
+  gender       String?
+  medicalNotes String?   @db.Text
+  user         User      @relation(fields: [userId], references: [id])
+  appointments Appointment[]
+}
+
+model Appointment {
+  id            Int       @id @default(autoincrement())
+  doctorId      Int
+  patientId     Int
+  date          DateTime
+  timeLabel     String    // e.g. "10:00 AM"
+  reason        String
+  urgency       String
+  type          String    // video | phone | chat
+  status        String    @default("pending")
+  createdAt     DateTime  @default(now())
+  doctor        DoctorProfile @relation(fields: [doctorId], references: [id])
+  patient       PatientProfile @relation(fields: [patientId], references: [id])
+  messages      Message[]
+  payments      Payment[]
+  prescriptions Prescription[]
+}
+
+model Message {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int
+  senderId      Int
+  receiverId    Int
+  text          String
+  createdAt     DateTime @default(now())
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  sender        User        @relation("messagesSent", fields: [senderId], references: [id])
+  receiver      User        @relation("messagesRecv", fields: [receiverId], references: [id])
+}
+
+model Prescription {
+  id            Int       @id @default(autoincrement())
+  medication    String
+  dosage        String
+  frequency     String
+  duration      String
+  instructions  String?
+  status        String    @default("active")  // active | completed | cancelled
+  prescribedAt  DateTime  @default(now())
+  doctorId      Int
+  patientId     Int
+  doctor        User      @relation("DoctorPrescriptions", fields: [doctorId], references: [id])
+  patient       User      @relation("PatientPrescriptions", fields: [patientId], references: [id])
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  appointmentId Int?
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int
+  userId        Int
+  amountXAF     Int
+  status        String   // succeeded | failed | pending
+  createdAt     DateTime @default(now())
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
+}

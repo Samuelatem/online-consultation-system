@@ -1,0 +1,32 @@
+export const mockPatients = [
+  {
+    id: 101,
+    name: 'Jane Tabi',
+    age: 34,
+    gender: 'Female',
+    lastVisit: '2025-09-20',
+    conditions: ['Hypertension'],
+    medications: ['Lisinopril'],
+    notes: 'Follow-up scheduled next week',
+  },
+  {
+    id: 102,
+    name: 'Messio Ulrich',
+    age: 42,
+    gender: 'Male',
+    lastVisit: '2025-09-18',
+    conditions: ['Type 2 Diabetes'],
+    medications: ['Metformin'],
+    notes: 'Monitor blood glucose levels',
+  },
+  {
+    id: 103,
+    name: 'Etta Mary',
+    age: 29,
+    gender: 'Female',
+    lastVisit: '2025-09-16',
+    conditions: ['Asthma'],
+    medications: ['Albuterol inhaler'],
+    notes: 'Needs prescription renewal',
+  },
+];
